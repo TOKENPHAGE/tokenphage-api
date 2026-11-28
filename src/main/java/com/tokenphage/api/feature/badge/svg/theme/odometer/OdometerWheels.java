@@ -3,22 +3,22 @@ package com.tokenphage.api.feature.badge.svg.theme.odometer;
 import java.util.Locale;
 
 /**
- * 주행거리계의 숫자 바퀴 6개를 계산하고 그리는 유틸.
+ * Agent 실행시간 배지의 숫자 바퀴 6개를 계산하고 그리는 유틸.
  * <p>
- * 앞 5칸은 누적 가동시간의 시간 정수부, 마지막 1칸은 소수 첫째 자리다.
+ * 6칸 모두 누적 가동시간의 시간 정수부다. 1시간 미만은 버린다.
  * 바퀴마다 숫자 띠를 세로로 쌓아 두고 아래로 굴려 내려 최종 숫자에서 멈춘다. 뒤 바퀴일수록 더 많이 굴러 늦게 멈춘다.
  * 좌표·타이밍은 프로토타입 실측값이다.
  */
 final class OdometerWheels {
 
-    /** 바퀴 개수. 정수부 5칸 + 소수 1칸. */
+    /** 바퀴 개수. 모두 시간 정수부다. */
     private static final int WHEEL_COUNT = 6;
 
-    /** 0.1시간(6분)의 ms. 표시 단위다. */
-    private static final long MS_PER_TENTH_HOUR = 360_000L;
+    /** 1시간의 ms. 표시 단위다. */
+    private static final long MS_PER_HOUR = 3_600_000L;
 
-    /** 6자리로 표시할 수 있는 최댓값 (99,999.9시간). */
-    private static final long MAX_TENTHS = 999_999L;
+    /** 6자리로 표시할 수 있는 최댓값 (999,999시간). */
+    private static final long MAX_HOURS = 999_999L;
 
     /** 첫 바퀴의 x와 바퀴 간격(폭 21 + 틈 2). */
     private static final int FIRST_WHEEL_X = 124;
@@ -48,22 +48,22 @@ final class OdometerWheels {
     /**
      * 누적 가동시간을 바퀴 6개에 표시할 숫자 문자열로 바꾼다.
      * <p>
-     * 0.1시간 단위로 내림한다. 999,999를 넘으면 999,999로, 음수는 0으로 고정한다.
+     * 1시간 단위로 내림한다. 999,999를 넘으면 999,999로, 음수는 0으로 고정한다.
      *
      * @param runtimeMs 누적 가동시간(ms)
-     * @return 0으로 채운 6자리 숫자 문자열 (예: 4,624,560,000ms → "012846")
+     * @return 0으로 채운 6자리 숫자 문자열 (예: 46,245,600,000ms → "012846")
      * @Since 2026-11-13
      */
     static String digits(long runtimeMs) {
-        long tenths = Math.clamp(runtimeMs / MS_PER_TENTH_HOUR, 0L, MAX_TENTHS);
-        return String.format(Locale.ROOT, "%06d", tenths);
+        long hours = Math.clamp(runtimeMs / MS_PER_HOUR, 0L, MAX_HOURS);
+        return String.format(Locale.ROOT, "%06d", hours);
     }
 
     /**
      * 바퀴 6개와 각 바퀴의 숫자 띠 SVG 조각을 반환한다.
      *
      * @param runtimeMs 누적 가동시간(ms)
-     * @param accent    마지막 바퀴(소수 자리)의 바탕색 (#RRGGBB)
+     * @param accent    마지막 바퀴의 바탕색 (#RRGGBB)
      * @return 바퀴 SVG 조각. 창 clip 그룹 안에 넣는다
      * @Since 2026-11-13
      */

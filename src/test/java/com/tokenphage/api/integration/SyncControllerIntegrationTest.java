@@ -67,14 +67,14 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     );
     private static final long EXPECTED_TOTAL = 21_430L;
 
-    // 도구 3종에 나눠 보낸 가동시간. 주행거리계는 도구를 가리지 않고 전부 더한다.
+    // 도구 3종에 나눠 보낸 가동시간. Agent 실행시간 배지는 도구를 가리지 않고 전부 더한다.
     private static final List<RuntimeRecordRequest> PARSED_RUNTIMES = List.of(
         new RuntimeRecordRequest("2026-05-01", "claude",   "claude-sonnet-4-6", 4_000_000_000L),
         new RuntimeRecordRequest("2026-05-02", "codex",    "gpt-5.5",             600_000_000L),
         new RuntimeRecordRequest("2026-05-03", "opencode", "claude-opus-4-7",      24_560_000L)
     );
-    // 합 4,624,560,000ms = 1,284.6시간. 0.1시간 단위 12,846을 6자리로 채운 값이다.
-    private static final String EXPECTED_ODOMETER_DIGITS = "012846";
+    // 합 4,624,560,000ms = 1,284.6시간. 1시간 단위로 내림한 1,284를 6자리로 채운 값이다.
+    private static final String EXPECTED_ODOMETER_DIGITS = "001284";
 
     /** 바퀴마다 멈췄을 때 창에 보이는 숫자(y=40) 한 글자. 숫자 띠의 나머지는 y가 다르다. */
     private static final Pattern FINAL_DIGIT = Pattern.compile("<text x=\"[0-9.]+\" y=\"40\"[^>]*>(\\d)</text>");
@@ -178,8 +178,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(11)
-    @DisplayName("[BADGE] 가동시간 sync 후 GET /badge/cli_test_user?theme=odometer-claude — 잠금이 아닌 300×64 주행거리계")
-    void 주행거리계배지_가동시간sync후조회_300x64배지반환() {
+    @DisplayName("[BADGE] 가동시간 sync 후 GET /badge/cli_test_user?theme=odometer-claude — 잠금이 아닌 300×64 Agent 실행시간 배지")
+    void 실행시간배지_가동시간sync후조회_300x64배지반환() {
         // given
         doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
 
@@ -195,8 +195,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(12)
-    @DisplayName("[BADGE] 주행거리계 바퀴의 최종 숫자 — 보낸 가동시간 합의 0.1시간 환산값")
-    void 주행거리계배지_가동시간sync후조회_합계환산숫자표시() {
+    @DisplayName("[BADGE] Agent 실행시간 배지 바퀴의 최종 숫자 — 보낸 가동시간 합의 시간 환산값")
+    void 실행시간배지_가동시간sync후조회_합계환산숫자표시() {
         // given
         doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
 
@@ -208,8 +208,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(13)
-    @DisplayName("[BADGE] 주행거리계 mode 미지정 — light 몸통")
-    void 주행거리계배지_mode미지정_light몸통() {
+    @DisplayName("[BADGE] Agent 실행시간 배지 mode 미지정 — light 몸통")
+    void 실행시간배지_mode미지정_light몸통() {
         // given
         doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
 
@@ -223,8 +223,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(14)
-    @DisplayName("[BADGE] 주행거리계 mode=dark — dark 그라데이션 몸통")
-    void 주행거리계배지_modeDark_dark몸통() {
+    @DisplayName("[BADGE] Agent 실행시간 배지 mode=dark — dark 그라데이션 몸통")
+    void 실행시간배지_modeDark_dark몸통() {
         // given
         doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
 
@@ -239,8 +239,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(15)
-    @DisplayName("[BADGE] 주행거리계가 캐시된 뒤 가동시간 sync — 다음 조회가 새 숫자를 반영")
-    void 주행거리계배지_캐시된뒤가동시간sync_다음조회에새숫자() {
+    @DisplayName("[BADGE] Agent 실행시간 배지가 캐시된 뒤 가동시간 sync — 다음 조회가 새 숫자를 반영")
+    void 실행시간배지_캐시된뒤가동시간sync_다음조회에새숫자() {
         // given
         // 가동시간 없이 한 번 조회해 000000 배지를 캐시에 올려 둔 뒤 가동시간을 보낸다.
         String odometerUrl = url("/badge/" + USERNAME + "?theme=odometer-claude");

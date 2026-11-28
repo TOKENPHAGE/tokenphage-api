@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * 누적 에이전트 가동시간을 주행거리계 모양(300×64)으로 그리는 배지 패밀리의 공통 레이아웃.
+ * 누적 에이전트 가동시간을 숫자 바퀴(300×64)로 그리는 Agent 실행시간 배지 패밀리의 공통 레이아웃.
  * <p>
  * {@link #build}가 전체 골격을 고정하고, 테마마다 다른 마스코트와 색은 {@link #mascot}·{@link #colors}로 위임한다.
  */
@@ -28,7 +28,7 @@ public abstract class OdometerBadgeTheme implements BadgeTheme {
                     + "<stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".88\"/>";
 
     /**
-     * 주행거리계 패밀리가 렌더링에 쓰는 데이터를 선언한다.
+     * Agent 실행시간 배지 패밀리가 렌더링에 쓰는 데이터를 선언한다.
      *
      * @return 누적 가동시간 하나
      * @Since 2026-11-13
@@ -61,7 +61,7 @@ public abstract class OdometerBadgeTheme implements BadgeTheme {
     }
 
     /**
-     * 주행거리계 배지 SVG를 생성한다.
+     * Agent 실행시간 배지 SVG를 생성한다.
      * <p>
      * 사용자명은 그림에 넣지 않고 aria-label에만 넣는다.
      *

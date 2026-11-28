@@ -21,8 +21,8 @@ class OdometerWheelsTest {
 
     private static final String ACCENT = "#D97757";
 
-    /** 1,284.6시간. 바퀴가 0 1 2 8 4 6에서 멈춘다. */
-    private static final long SAMPLE_RUNTIME_MS = 4_624_560_000L;
+    /** 12,846시간. 바퀴가 0 1 2 8 4 6에서 멈춘다. */
+    private static final long SAMPLE_RUNTIME_MS = 46_245_600_000L;
 
     /** 바퀴 하나의 숫자 띠: 애니메이션 한 개와 그 뒤의 숫자 text 묶음. 음수가 그려졌는지도 봐야 해서 -를 허용한다. */
     private static final Pattern STRIP = Pattern.compile(
@@ -54,19 +54,20 @@ class OdometerWheelsTest {
 
         @ParameterizedTest(name = "{0}ms → {1}")
         @CsvSource({
-                "4624560000,          012846",
+                "46245600000,         012846",
                 "0,                   000000",
-                "359999,              000000",
-                "360000,              000001",
-                "3600000,             000010",
-                "359999639999,        999998",
-                "359999640000,        999999",
+                "3599999,             000000",
+                "3600000,             000001",
+                "36000000,            000010",
+                "1912138961,          000531",
+                "3599996399999,       999998",
+                "3599996400000,       999999",
                 "9223372036854775807, 999999"
         })
-        @DisplayName("환산_0.1시간단위내림_상한999999")
+        @DisplayName("환산_1시간단위내림_상한999999")
         void 환산_가동시간_내림한6자리와상한(long runtimeMs, String expected) {
             // given
-            // 0.1시간 = 360,000ms. 반올림하지 않아 표시값이 실제 값을 넘지 않는다.
+            // 1시간 = 3,600,000ms. 반올림하지 않아 표시값이 실제 값을 넘지 않는다.
 
             // when
             String digits = OdometerWheels.digits(runtimeMs);
@@ -76,7 +77,7 @@ class OdometerWheelsTest {
         }
 
         @ParameterizedTest(name = "{0}ms → 000000")
-        @CsvSource({ "-1", "-360000", "-9223372036854775808" })
+        @CsvSource({ "-1", "-3600000", "-9223372036854775808" })
         @DisplayName("환산_음수_000000")
         void 환산_음수_000000(long runtimeMs) {
             // given
@@ -177,7 +178,7 @@ class OdometerWheelsTest {
         @DisplayName("조각_마지막바퀴_강조색바탕에흰숫자")
         void 조각_마지막바퀴_강조색바탕에흰숫자() {
             // given
-            // 소수 자리 바퀴만 강조색이다. 강조색 hex는 마스코트에도 나오므로 조각 전체로 본다.
+            // 마지막 바퀴만 강조색이다. 강조색 hex는 마스코트에도 나오므로 조각 전체로 본다.
 
             // when
             String svg = OdometerWheels.render(SAMPLE_RUNTIME_MS, ACCENT);

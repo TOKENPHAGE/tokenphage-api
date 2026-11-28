@@ -3,7 +3,7 @@ package com.tokenphage.api.feature.badge.svg.theme.odometer.claude;
 import java.util.List;
 
 /**
- * 주행거리계 배지의 Claude 마스코트.
+ * Agent 실행시간 배지의 Claude 마스코트.
  * <p>
  * 바퀴가 도는 동안 달리고, 멈추면 한 번 점프한 뒤 숨쉬기·곁눈질·깜빡임을 반복한다.
  * 프레임 rect와 타이밍은 프로토타입 추출값이다. 손으로 수정하지 않는다.
