@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 주행거리계 GPT 테마의 OpenAI 로고 회전을 검증한다.
+ * Agent 실행시간 배지 GPT 테마의 OpenAI 로고 회전을 검증한다.
  * <p>
  * 로고 path는 텍스트 블록을 줄 이어 붙인 문자열 상수라 한 글자만 빠져도 도형이 깨지는데 컴파일러는 모른다.
  * 회전은 감속하는 1차와 일정한 2차가 각도·시각으로 이어져야 끊겨 보이지 않는다.

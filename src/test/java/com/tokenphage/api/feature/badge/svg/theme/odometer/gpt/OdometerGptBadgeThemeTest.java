@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 주행거리계 GPT 테마의 계약(이름·요구 데이터·모드)과 렌더 결과를 검증한다.
+ * Agent 실행시간 배지 GPT 테마의 계약(이름·요구 데이터·모드)과 렌더 결과를 검증한다.
  * <p>
  * 기대 조각은 프로토타입 실측값이다. 색 hex는 다른 요소에도 나오므로 조각 전체로 단언한다.
  */
@@ -26,8 +26,8 @@ class OdometerGptBadgeThemeTest {
 
     private static final String REPO_URL = "https://github.com/TOKENPHAGE/tokenphage-api";
 
-    /** 프로토타입의 표본 값. 1,284.6시간이라 바퀴가 0 1 2 8 4 6에서 멈춘다. */
-    private static final long SAMPLE_RUNTIME_MS = 4_624_560_000L;
+    /** 프로토타입의 표본 숫자 0 1 2 8 4 6이 나오는 값. 12,846시간이다. */
+    private static final long SAMPLE_RUNTIME_MS = 46_245_600_000L;
 
     private static final Pattern FINAL_DIGIT = Pattern.compile("<text x=\"[0-9.]+\" y=\"40\"[^>]*>(\\d)</text>");
 
