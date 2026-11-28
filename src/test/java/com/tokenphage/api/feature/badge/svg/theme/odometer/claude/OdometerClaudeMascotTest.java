@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 주행거리계 Claude 마스코트의 픽셀 무결성(대칭·반전·개수·색)과 모션 시간표를 검증한다.
+ * Agent 실행시간 배지 Claude 마스코트의 픽셀 무결성(대칭·반전·개수·색)과 모션 시간표를 검증한다.
  * <p>
  * 프레임 rect는 프로토타입에서 추출한 문자열 상수라 컴파일러가 손상을 못 잡는다.
  * 픽셀 전체를 기대값으로 두면 같은 출처를 두 번 적는 것이라, 도형이 지켜야 할 불변식으로 대조한다.

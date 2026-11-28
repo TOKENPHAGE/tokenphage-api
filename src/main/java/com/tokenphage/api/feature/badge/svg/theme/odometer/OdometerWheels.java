@@ -3,7 +3,7 @@ package com.tokenphage.api.feature.badge.svg.theme.odometer;
 import java.util.Locale;
 
 /**
- * 주행거리계의 숫자 바퀴 6개를 계산하고 그리는 유틸.
+ * Agent 실행시간 배지의 숫자 바퀴 6개를 계산하고 그리는 유틸.
  * <p>
  * 6칸 모두 누적 가동시간의 시간 정수부다. 1시간 미만은 버린다.
  * 바퀴마다 숫자 띠를 세로로 쌓아 두고 아래로 굴려 내려 최종 숫자에서 멈춘다. 뒤 바퀴일수록 더 많이 굴러 늦게 멈춘다.

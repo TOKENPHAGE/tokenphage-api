@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 주행거리계 GPT 테마의 계약(이름·요구 데이터·모드)과 렌더 결과를 검증한다.
+ * Agent 실행시간 배지 GPT 테마의 계약(이름·요구 데이터·모드)과 렌더 결과를 검증한다.
  * <p>
  * 기대 조각은 프로토타입 실측값이다. 색 hex는 다른 요소에도 나오므로 조각 전체로 단언한다.
  */

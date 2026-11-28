@@ -171,13 +171,13 @@ class SvgBuilderTest {
         }
     }
 
-    @Nested @DisplayName("주행거리계 테마 (odometer-claude · odometer-gpt)")
+    @Nested @DisplayName("Agent 실행시간 배지 테마 (odometer-claude · odometer-gpt)")
     class Odometer {
 
         @ParameterizedTest(name = "theme={0}")
-        @DisplayName("테마정규화_주행거리계테마_gpu로접지않고그대로반환")
+        @DisplayName("테마정규화_실행시간배지테마_gpu로접지않고그대로반환")
         @CsvSource({ "odometer-claude", "odometer-gpt" })
-        void 테마정규화_주행거리계테마_gpu로접지않고그대로반환(String theme) {
+        void 테마정규화_실행시간배지테마_gpu로접지않고그대로반환(String theme) {
             // given
 
             // when
@@ -217,9 +217,9 @@ class SvgBuilderTest {
         }
 
         @ParameterizedTest(name = "theme={0}")
-        @DisplayName("빌드_주행거리계테마_300x64캔버스")
+        @DisplayName("빌드_실행시간배지테마_300x64캔버스")
         @CsvSource({ "odometer-claude", "odometer-gpt" })
-        void 빌드_주행거리계테마_300x64캔버스(String theme) {
+        void 빌드_실행시간배지테마_300x64캔버스(String theme) {
             // given
             BadgeResponse data = sampleData();
 

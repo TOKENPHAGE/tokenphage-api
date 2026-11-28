@@ -1,7 +1,7 @@
 package com.tokenphage.api.feature.badge.svg.theme.odometer;
 
 /**
- * 주행거리계 배지의 모드별 색.
+ * Agent 실행시간 배지의 모드별 색.
  *
  * @param fg           라벨 AGENT와 단위 h의 글자색
  * @param windowStroke 숫자 창 테두리색

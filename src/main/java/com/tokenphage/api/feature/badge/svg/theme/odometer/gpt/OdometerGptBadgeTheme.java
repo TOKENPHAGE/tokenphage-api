@@ -16,7 +16,7 @@ public class OdometerGptBadgeTheme extends OdometerBadgeTheme {
     private static final OdometerColors LIGHT = OdometerColors.light(ACCENT, "#0B7A5F");
 
     /**
-     * 주행거리계 OpenAI 테마 식별자를 반환한다.
+     * Agent 실행시간 배지 OpenAI 테마 식별자를 반환한다.
      *
      * @return "odometer-gpt"
      * @Since 2026-11-13

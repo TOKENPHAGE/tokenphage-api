@@ -16,7 +16,7 @@ public class OdometerClaudeBadgeTheme extends OdometerBadgeTheme {
     private static final OdometerColors LIGHT = OdometerColors.light(ACCENT, "#C4623F");
 
     /**
-     * 주행거리계 Claude 테마 식별자를 반환한다.
+     * Agent 실행시간 배지 Claude 테마 식별자를 반환한다.
      *
      * @return "odometer-claude"
      * @Since 2026-11-13

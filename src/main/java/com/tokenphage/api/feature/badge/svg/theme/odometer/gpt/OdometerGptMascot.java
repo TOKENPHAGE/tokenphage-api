@@ -3,7 +3,7 @@ package com.tokenphage.api.feature.badge.svg.theme.odometer.gpt;
 import com.tokenphage.api.feature.badge.svg.SvgLogo;
 
 /**
- * 주행거리계 GPT 테마의 회전하는 OpenAI 로고.
+ * Agent 실행시간 배지 GPT 테마의 회전하는 OpenAI 로고.
  * <p>
  * 바퀴가 도는 동안 빠르게 돌다 감속하고, 이후 14초에 한 바퀴씩 계속 돈다.
  * 회전 값은 프로토타입 실측값이다.
