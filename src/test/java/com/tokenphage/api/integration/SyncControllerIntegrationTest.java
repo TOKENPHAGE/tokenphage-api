@@ -73,8 +73,8 @@ class SyncControllerIntegrationTest extends ContainerSupport {
         new RuntimeRecordRequest("2026-05-02", "codex",    "gpt-5.5",             600_000_000L),
         new RuntimeRecordRequest("2026-05-03", "opencode", "claude-opus-4-7",      24_560_000L)
     );
-    // 합 4,624,560,000ms = 1,284.6시간. 0.1시간 단위 12,846을 6자리로 채운 값이다.
-    private static final String EXPECTED_ODOMETER_DIGITS = "012846";
+    // 합 4,624,560,000ms = 1,284.6시간. 1시간 단위로 내림한 1,284를 6자리로 채운 값이다.
+    private static final String EXPECTED_ODOMETER_DIGITS = "001284";
 
     /** 바퀴마다 멈췄을 때 창에 보이는 숫자(y=40) 한 글자. 숫자 띠의 나머지는 y가 다르다. */
     private static final Pattern FINAL_DIGIT = Pattern.compile("<text x=\"[0-9.]+\" y=\"40\"[^>]*>(\\d)</text>");
@@ -195,7 +195,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     }
 
     @Test @Order(12)
-    @DisplayName("[BADGE] 주행거리계 바퀴의 최종 숫자 — 보낸 가동시간 합의 0.1시간 환산값")
+    @DisplayName("[BADGE] 주행거리계 바퀴의 최종 숫자 — 보낸 가동시간 합의 시간 환산값")
     void 주행거리계배지_가동시간sync후조회_합계환산숫자표시() {
         // given
         doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));

@@ -26,8 +26,8 @@ class OdometerGptBadgeThemeTest {
 
     private static final String REPO_URL = "https://github.com/TOKENPHAGE/tokenphage-api";
 
-    /** 프로토타입의 표본 값. 1,284.6시간이라 바퀴가 0 1 2 8 4 6에서 멈춘다. */
-    private static final long SAMPLE_RUNTIME_MS = 4_624_560_000L;
+    /** 프로토타입의 표본 숫자 0 1 2 8 4 6이 나오는 값. 12,846시간이다. */
+    private static final long SAMPLE_RUNTIME_MS = 46_245_600_000L;
 
     private static final Pattern FINAL_DIGIT = Pattern.compile("<text x=\"[0-9.]+\" y=\"40\"[^>]*>(\\d)</text>");
 
