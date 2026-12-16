@@ -87,7 +87,8 @@ class ResetAgentRuntimeIntegrationTest extends ContainerSupport {
         SyncRequest req = new SyncRequest(DEVICE_ID,
                 List.of(new TokenRecordRequest("2026-10-09", "claude-opus-4-1", 100, 200, 300, 400)),
                 List.of(new RuntimeRecordRequest("2026-10-09", "claude", "claude-opus-4-1", 7_200_000L),
-                        new RuntimeRecordRequest("2026-10-09", "opencode", "claude-opus-4-1", 600_000L)));
+                        new RuntimeRecordRequest("2026-10-09", "opencode", "claude-opus-4-1", 600_000L)),
+                null);
         ResponseEntity<String> synced = rest.exchange(url("/api/sync"), HttpMethod.POST,
                 new HttpEntity<>(req, bearerHeaders()), String.class);
         assertThat(synced.getStatusCode()).isEqualTo(HttpStatus.OK);

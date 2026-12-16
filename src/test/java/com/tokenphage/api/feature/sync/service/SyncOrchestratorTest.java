@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
 
 /**
- * SyncOrchestrator.sync 의 조율 흐름(사용자 저장 → 레코드 저장 → 실행시간 저장 → 배지 캐시 무효화)과
+ * SyncOrchestrator.sync 의 조율 흐름(사용자 저장 → 레코드 저장 → 실행시간 저장 → 도구별 sync 날짜 저장 → 배지 캐시 무효화)과
  * 호출 순서, 빈 레코드 경계, 중간 실패 시 후속 호출 차단·캐시 무효화 보장 및 예외 전파를 검증한다.
  */
 @ExtendWith(MockitoExtension.class)
@@ -54,6 +54,9 @@ class SyncOrchestratorTest {
 
     @Mock
     private RuntimeRecordService runtimeRecordService;
+
+    @Mock
+    private SyncSourceService syncSourceService;
 
     @Mock
     private Jwt jwt;
@@ -80,8 +83,8 @@ class SyncOrchestratorTest {
     class Sync {
 
         @Test
-        @DisplayName("정상 동기화 시 saveUser → saveRecords → 실행시간 저장 → evict 순서로 호출된다")
-        void 동기화_정상흐름_네단계순서대로호출() {
+        @DisplayName("정상 동기화 시 saveUser → saveRecords → 실행시간 저장 → sync 날짜 저장 → evict 순서로 호출된다")
+        void 동기화_정상흐름_다섯단계순서대로호출() {
             // given
             SyncRequest req = requestWithOneRecord();
             given(runtimeRecordService.saveRecords(jwt, req)).willReturn(new RuntimeSyncResultResponse(0, 0));
@@ -90,11 +93,12 @@ class SyncOrchestratorTest {
             syncOrchestrator.sync(jwt, req);
 
             // then
-            InOrder order =
-                inOrder(userService, tokenUsageRecordService, badgeCacheInvalidator, runtimeRecordService);
+            InOrder order = inOrder(userService, tokenUsageRecordService, badgeCacheInvalidator,
+                runtimeRecordService, syncSourceService);
             then(userService).should(order).saveUser(GITHUB_ID, USERNAME);
             then(tokenUsageRecordService).should(order).saveRecords(jwt, req);
             then(runtimeRecordService).should(order).saveRecords(jwt, req);
+            then(syncSourceService).should(order).saveSources(jwt, req);
             then(badgeCacheInvalidator).should(order).evict(USERNAME);
             order.verifyNoMoreInteractions();
         }
@@ -136,6 +140,7 @@ class SyncOrchestratorTest {
 
             // then: saveUser는 실패 이전이므로 호출됨, 이후 단계는 호출되지 않아야 함
             then(userService).should().saveUser(GITHUB_ID, USERNAME);
+            then(syncSourceService).shouldHaveNoInteractions();
             then(badgeCacheInvalidator).should(never()).evict(USERNAME);
         }
 
@@ -156,6 +161,30 @@ class SyncOrchestratorTest {
             InOrder order = inOrder(runtimeRecordService, badgeCacheInvalidator);
             then(runtimeRecordService).should(order).saveRecords(jwt, req);
             then(badgeCacheInvalidator).should(order).evict(USERNAME);
+            // 실행시간이 저장되지 않은 구간의 sync 날짜가 전진하면 그 구간을 다시 보내지 않는다
+            then(syncSourceService).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("sync 날짜 저장이 예외를 던지면 캐시를 비운 뒤 원래 예외를 전파한다")
+        void 동기화_sync날짜저장실패_캐시비운뒤원래예외전파() {
+            // given
+            // 토큰과 실행시간은 이미 저장됐다. 캐시를 비우지 않으면 배지가 최대 60분 이전 값으로 남는다.
+            SyncRequest req = requestWithOneRecord();
+            RuntimeException ledgerFailure = new RuntimeException("ledger write failed");
+            given(runtimeRecordService.saveRecords(jwt, req)).willReturn(new RuntimeSyncResultResponse(0, 0));
+            willThrow(ledgerFailure).given(syncSourceService).saveSources(jwt, req);
+
+            // when
+            Throwable thrown = catchThrowable(() -> syncOrchestrator.sync(jwt, req));
+
+            // then
+            assertThat(thrown).isSameAs(ledgerFailure);
+            InOrder order = inOrder(runtimeRecordService, syncSourceService, badgeCacheInvalidator);
+            then(runtimeRecordService).should(order).saveRecords(jwt, req);
+            then(syncSourceService).should(order).saveSources(jwt, req);
+            then(badgeCacheInvalidator).should(order).evict(USERNAME);
+            order.verifyNoMoreInteractions();
         }
 
         @Test
@@ -204,7 +233,7 @@ class SyncOrchestratorTest {
         private SyncRequest requestWithRuntimes(List<RuntimeRecordRequest> runtimes) {
             TokenRecordRequest record =
                 new TokenRecordRequest("2026-10-09", "claude-opus-4-1", 100L, 200L, 50L, 30L);
-            return new SyncRequest("디바이스UUID문자열", List.of(record), runtimes);
+            return new SyncRequest("디바이스UUID문자열", List.of(record), runtimes, null);
         }
 
         @Test

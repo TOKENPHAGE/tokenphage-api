@@ -20,7 +20,7 @@ public record RuntimeRecordRequest(
     String date,
 
     @NotNull(message = "source must not be null")
-    @Pattern(regexp = SOURCE_REGEX, message = "source must be one of claude, codex, opencode")
+    @Pattern(regexp = SOURCE_REGEX, message = "source must be one of claude, codex, opencode, agy")
     String source,
 
     @NotBlank(message = "model must not be blank")
@@ -36,8 +36,8 @@ public record RuntimeRecordRequest(
     /** daily_agent_runtime.model 컬럼 폭(V8). */
     public static final int MODEL_MAX_LENGTH = 80;
 
-    /** 허용하는 도구. V8 의 chk_dar_source 목록과 같아야 한다. */
-    public static final String SOURCE_REGEX = "^(claude|codex|opencode)$";
+    /** 허용하는 도구. DB 의 chk_dar_source 목록(V11)과 같아야 한다. */
+    public static final String SOURCE_REGEX = "^(claude|codex|opencode|agy)$";
 
     /** 한 줄의 실행시간 상한. 100일치 ms 다. */
     public static final long RUNTIME_MS_MAX = 8_640_000_000L;
