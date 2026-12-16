@@ -93,7 +93,7 @@ class RuntimeRecordServiceTest {
     }
 
     private static SyncRequest request(RuntimeRecordRequest... runtimes) {
-        return new SyncRequest(DEVICE_ID, List.of(), Arrays.asList(runtimes));
+        return new SyncRequest(DEVICE_ID, List.of(), Arrays.asList(runtimes), null);
     }
 
     private List<ILoggingEvent> warnings() {

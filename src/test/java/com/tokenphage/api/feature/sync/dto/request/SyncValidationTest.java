@@ -179,7 +179,7 @@ class SyncValidationTest {
         @DisplayName("records와 runtimes가 함께 있음(2026.10.1) → 위반 없음")
         void 동기화요청_records와runtimes함께_위반없음() {
             // given
-            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), List.of(validRuntime()));
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), List.of(validRuntime()), null);
 
             // when
             var violations = validator.validate(req);
@@ -192,7 +192,7 @@ class SyncValidationTest {
         @DisplayName("records 없이 runtimes만 있어도 위반 없음")
         void 동기화요청_runtimes만있음_위반없음() {
             // given
-            SyncRequest req = new SyncRequest(VALID_UUID, List.of(), List.of(validRuntime()));
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(), List.of(validRuntime()), null);
 
             // when
             var violations = validator.validate(req);
@@ -205,7 +205,7 @@ class SyncValidationTest {
         @DisplayName("records와 runtimes가 둘 다 비면 records 위반 - 옛 요청과 같은 경로")
         void 동기화요청_records와runtimes둘다빔_records위반발생() {
             // given
-            SyncRequest req = new SyncRequest(VALID_UUID, List.of(), List.of());
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(), List.of(), null);
 
             // when
             var violations = validator.validate(req);
@@ -218,7 +218,7 @@ class SyncValidationTest {
         @DisplayName("runtimes가 상한(10,000건)이면 위반 없음 - 경계")
         void 동기화요청_runtimes상한_위반없음() {
             // given
-            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), runtimes(MAX_RECORDS));
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), runtimes(MAX_RECORDS), null);
 
             // when
             var violations = validator.validate(req);
@@ -231,13 +231,110 @@ class SyncValidationTest {
         @DisplayName("runtimes가 상한을 1건 넘으면 runtimes 위반")
         void 동기화요청_runtimes상한초과_위반발생() {
             // given
-            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), runtimes(MAX_RECORDS + 1));
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), runtimes(MAX_RECORDS + 1), null);
 
             // when
             var violations = validator.validate(req);
 
             // then
             assertThat(hasViolationOn(violations, "runtimes")).isTrue();
+        }
+    }
+
+    @Nested
+    @DisplayName("SyncRequest - sources 칸")
+    class SyncReqSources {
+
+        private static final int MAX_SOURCES = SyncRequest.MAX_SOURCES;
+
+        /** 항목 n건. 개수 제약은 항목을 거르기 전 길이에 걸리므로 내용이 잘못된 항목도 섞는다. */
+        private List<SyncSourceRequest> sources(int n) {
+            return java.util.stream.IntStream.range(0, n)
+                    .mapToObj(i -> i % 2 == 0
+                            ? new SyncSourceRequest("claude", "2026-12-15")
+                            : new SyncSourceRequest("cursor", "not-a-date"))
+                    .toList();
+        }
+
+        @Test
+        @DisplayName("sources 상한은 32건이다")
+        void 동기화요청_sources상한_32건() {
+            // given
+            // CLI 와 맞춘 계약값이다. 바꾸면 계약 문서와 CLI 를 함께 고쳐야 한다.
+
+            // when
+            int max = MAX_SOURCES;
+
+            // then
+            assertThat(max).isEqualTo(32);
+        }
+
+        @Test
+        @DisplayName("sources 칸이 없으면(null) 빈 목록으로 맞추고 위반 없음")
+        void 동기화요청_sources없음_빈목록이고위반없음() {
+            // given
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), null, null);
+
+            // when
+            var violations = validator.validate(req);
+
+            // then
+            assertThat(req.sources()).isEmpty();
+            assertThat(violations).isEmpty();
+        }
+
+        @Test
+        @DisplayName("내용이 잘못된 sources 항목은 요청 검증에서 걸리지 않는다 - 항목 검사는 서비스 몫")
+        void 동기화요청_sources항목내용잘못됨_위반없음() {
+            // given
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), null,
+                    java.util.Arrays.asList(new SyncSourceRequest("cursor", "2026-02-30"), null));
+
+            // when
+            var violations = validator.validate(req);
+
+            // then
+            assertThat(violations).isEmpty();
+        }
+
+        @Test
+        @DisplayName("sources가 상한(32건)이면 위반 없음 - 경계")
+        void 동기화요청_sources상한_위반없음() {
+            // given
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), null, sources(MAX_SOURCES));
+
+            // when
+            var violations = validator.validate(req);
+
+            // then
+            assertThat(violations).isEmpty();
+        }
+
+        @Test
+        @DisplayName("sources가 상한을 1건 넘으면 sources 위반")
+        void 동기화요청_sources상한초과_위반발생() {
+            // given
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(validRecord()), null, sources(MAX_SOURCES + 1));
+
+            // when
+            var violations = validator.validate(req);
+
+            // then
+            assertThat(hasViolationOn(violations, "sources")).isTrue();
+        }
+
+        @Test
+        @DisplayName("sources만 있고 records와 runtimes가 비면 records 위반 - 원장은 데이터를 실은 요청에서만 전진")
+        void 동기화요청_sources만있음_records위반() {
+            // given
+            SyncRequest req = new SyncRequest(VALID_UUID, List.of(), List.of(),
+                    List.of(new SyncSourceRequest("claude", "2026-12-15")));
+
+            // when
+            var violations = validator.validate(req);
+
+            // then
+            assertThat(hasViolationOn(violations, "records")).isTrue();
         }
     }
 

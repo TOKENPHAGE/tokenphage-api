@@ -112,6 +112,7 @@ class CliVersionCompatibilityIntegrationTest extends ContainerSupport {
         assertThat(JSON.readTree(res.getBody())).isEqualTo(JSON.readTree("{\"runtimes\":{\"accepted\":0,\"rejected\":0}}"));
         assertThat(tokenRows()).containsExactlyInAnyOrderElementsOf(EXPECTED_TOKEN_ROWS);
         assertThat(runtimeRows()).isEmpty();
+        assertThat(ledgerRowCount()).isZero();
     }
 
     @Test
@@ -128,6 +129,8 @@ class CliVersionCompatibilityIntegrationTest extends ContainerSupport {
         assertThat(JSON.readTree(res.getBody())).isEqualTo(JSON.readTree("{\"runtimes\":{\"accepted\":6,\"rejected\":0}}"));
         assertThat(tokenRows()).containsExactlyInAnyOrderElementsOf(EXPECTED_TOKEN_ROWS);
         assertThat(runtimeRows()).containsExactlyInAnyOrderElementsOf(EXPECTED_RUNTIME_ROWS);
+        // sources 칸이 없는 요청은 도구별 sync 날짜를 만들지 않는다
+        assertThat(ledgerRowCount()).isZero();
     }
 
     @Test
@@ -174,6 +177,10 @@ class CliVersionCompatibilityIntegrationTest extends ContainerSupport {
                 (rs, i) -> new RuntimeRow(rs.getString("date"), rs.getString("source"),
                         rs.getString("model"), rs.getLong("runtime_ms")),
                 GITHUB_ID, DEVICE_ID);
+    }
+
+    private long ledgerRowCount() {
+        return jdbc.queryForObject("SELECT count(*) FROM sync_source_ledger WHERE github_id = ?", Long.class, GITHUB_ID);
     }
 
     record TokenRow(String date, String model, long inputTok, long outputTok, long cacheReadTok, long cacheCreateTok) {
