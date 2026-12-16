@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 잘못된 실행시간 항목이 섞여도 그 항목만 버리고 토큰과 나머지 항목은 저장하는지 검증한다.
  * <p>
  * runtimeMs 가 빠진 항목은 래퍼 타입이라 역직렬화에서 요청 전체를 400 으로 만들지 않고 검사에서 걸러져야 한다.
+ * agy 는 허용 도구라 거르지 않고 저장해야 한다.
  */
 @Tag("integration")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -83,5 +84,31 @@ class SyncRuntimeIsolationIntegrationTest extends ContainerSupport {
                 .containsExactlyInAnyOrderElementsOf(List.of(
                         "claude/claude-opus-4-1/7200000",
                         "opencode/claude-sonnet-4-5/60000"));
+    }
+
+    @Test
+    @DisplayName("source 가 agy 인 실행시간은 거부하지 않고 저장한다")
+    void 동기화_agy실행시간_거부없이저장() {
+        // given
+        String json = """
+                {"deviceId":"%s",
+                 "records":[],
+                 "runtimes":[{"date":"2026-12-15","source":"agy","model":"gemini-3-pro","runtimeMs":5400000}]}
+                """.formatted(DEVICE_ID);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(jwtIssuer.issue(GITHUB_ID, USERNAME));
+
+        // when
+        ResponseEntity<String> res = rest.exchange("http://localhost:" + port + "/api/sync", HttpMethod.POST,
+                new HttpEntity<>(json, headers), String.class);
+
+        // then
+        assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(res.getBody()).isEqualTo("{\"runtimes\":{\"accepted\":1,\"rejected\":0}}");
+        assertThat(jdbc.queryForList(
+                "SELECT source || '/' || model || '/' || runtime_ms FROM daily_agent_runtime WHERE github_id = ?",
+                String.class, GITHUB_ID))
+                .containsExactly("agy/gemini-3-pro/5400000");
     }
 }

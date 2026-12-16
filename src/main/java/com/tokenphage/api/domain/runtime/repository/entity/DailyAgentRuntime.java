@@ -31,7 +31,7 @@ public class DailyAgentRuntime {
     @Column(name = "usage_date")
     private LocalDate usageDate;
 
-    /** 로그를 읽은 도구 (claude, codex, opencode). */
+    /** 로그를 읽은 도구 (claude, codex, opencode, agy). */
     @Id
     @Column(name = "source", length = 16)
     private String source;
