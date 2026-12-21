@@ -77,7 +77,8 @@ class SyncRuntimeStorageFailureIntegrationTest extends ContainerSupport {
         SyncRequest req = new SyncRequest(DEVICE_ID,
                 List.of(new TokenRecordRequest("2026-10-09", "claude-opus-4-1", 100, 200, 300, 400),
                         new TokenRecordRequest("2026-10-10", "claude-sonnet-4-5", 10, 20, 30, 40)),
-                List.of(new RuntimeRecordRequest("2026-10-09", "claude", "claude-opus-4-1", 7_200_000L)));
+                List.of(new RuntimeRecordRequest("2026-10-09", "claude", "claude-opus-4-1", 7_200_000L)),
+                null);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(jwtIssuer.issue(GITHUB_ID, USERNAME));

@@ -20,7 +20,7 @@ public interface DailyAgentRuntimeRepository extends JpaRepository<DailyAgentRun
      * @param githubId  대상 사용자 (null 불허)
      * @param deviceId  기기 식별자 (null 불허)
      * @param usageDate 실행시간이 발생한 날짜 (null 불허)
-     * @param source    로그를 읽은 도구 (claude, codex, opencode)
+     * @param source    로그를 읽은 도구 (claude, codex, opencode, agy)
      * @param model     모델 이름 (최대 80자)
      * @param runtimeMs 그 날짜·도구·모델의 실행시간 합(ms, 0 이상)
      * @Since 2026-11-11

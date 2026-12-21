@@ -181,7 +181,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     @DisplayName("[BADGE] 가동시간 sync 후 GET /badge/cli_test_user?theme=odometer-claude — 잠금이 아닌 300×64 Agent 실행시간 배지")
     void 실행시간배지_가동시간sync후조회_300x64배지반환() {
         // given
-        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
+        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES, null));
 
         // when
         ResponseEntity<String> res = rest.getForEntity(url("/badge/" + USERNAME + "?theme=odometer-claude"), String.class);
@@ -198,7 +198,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     @DisplayName("[BADGE] Agent 실행시간 배지 바퀴의 최종 숫자 — 보낸 가동시간 합의 시간 환산값")
     void 실행시간배지_가동시간sync후조회_합계환산숫자표시() {
         // given
-        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
+        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES, null));
 
         // when
         ResponseEntity<String> res = rest.getForEntity(url("/badge/" + USERNAME + "?theme=odometer-claude"), String.class);
@@ -211,7 +211,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     @DisplayName("[BADGE] Agent 실행시간 배지 mode 미지정 — light 몸통")
     void 실행시간배지_mode미지정_light몸통() {
         // given
-        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
+        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES, null));
 
         // when
         ResponseEntity<String> res = rest.getForEntity(url("/badge/" + USERNAME + "?theme=odometer-claude"), String.class);
@@ -226,7 +226,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
     @DisplayName("[BADGE] Agent 실행시간 배지 mode=dark — dark 그라데이션 몸통")
     void 실행시간배지_modeDark_dark몸통() {
         // given
-        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
+        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES, null));
 
         // when
         ResponseEntity<String> res = rest.getForEntity(
@@ -246,7 +246,7 @@ class SyncControllerIntegrationTest extends ContainerSupport {
         String odometerUrl = url("/badge/" + USERNAME + "?theme=odometer-claude");
         doSync();
         String cachedDigits = finalDigitsOf(rest.getForEntity(odometerUrl, String.class).getBody());
-        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES));
+        doSync(new SyncRequest(DEVICE_ID, PARSED_RECORDS, PARSED_RUNTIMES, null));
 
         // when
         ResponseEntity<String> res = rest.getForEntity(odometerUrl, String.class);

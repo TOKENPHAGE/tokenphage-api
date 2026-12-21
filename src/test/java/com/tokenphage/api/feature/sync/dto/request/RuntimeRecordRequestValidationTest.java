@@ -95,7 +95,7 @@ class RuntimeRecordRequestValidationTest {
 
         @ParameterizedTest(name = "source=\"{0}\" → 통과")
         @DisplayName("source가 허용 목록 안 → 위반 없음")
-        @ValueSource(strings = {"claude", "codex", "opencode"})
+        @ValueSource(strings = {"claude", "codex", "opencode", "agy"})
         void 실행시간항목_source허용목록_위반없음(String source) {
             // given
             RuntimeRecordRequest r = runtime("2026-10-09", source, "claude-opus-4-1", 1L);

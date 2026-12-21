@@ -269,7 +269,7 @@ AI Agent 누적 작업 실행시간 뱃지
 
 **locked**
 
-<a href="https://github.com/TOKENPHAGE"><img src="https://api.tokenphage.com/badge/octocat?theme=beta-tester" alt="TokenPhage locked 배지"></a>
+<a href="https://github.com/TOKENPHAGE"><img src="https://api.tokenphage.com/badge/kobenlys?theme=locked" alt="TokenPhage locked 배지"></a>
 
 </div>
 

@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import com.tokenphage.api.domain.runtime.repository.DailyAgentRuntimeRepository;
+import com.tokenphage.api.domain.syncledger.repository.SyncSourceLedgerRepository;
 import com.tokenphage.api.domain.token.repository.DailyTokenUsageRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -25,6 +26,9 @@ class ResetServiceTest {
 
     @Mock
     private DailyAgentRuntimeRepository runtimeRepo;
+
+    @Mock
+    private SyncSourceLedgerRepository ledgerRepo;
 
     @InjectMocks
     private ResetService resetService;
@@ -46,6 +50,20 @@ class ResetServiceTest {
 
             // then
             then(tokenRepo).should().deleteAllByGithubId(GITHUB_ID);
+        }
+
+        @Test
+        @DisplayName("정상 초기화: 사용자의 실행시간과 도구별 sync 날짜도 삭제한다")
+        void 초기화_정상호출_실행시간과sync날짜삭제() {
+            // given
+            // sync 날짜가 남으면 재-sync 가 그 날짜부터만 보내 지운 과거 데이터가 돌아오지 않는다
+
+            // when
+            resetService.resetUsage(GITHUB_ID);
+
+            // then
+            then(runtimeRepo).should().deleteAllByGithubId(GITHUB_ID);
+            then(ledgerRepo).should().deleteAllByGithubId(GITHUB_ID);
         }
 
         @Test
@@ -71,6 +89,7 @@ class ResetServiceTest {
                     .isInstanceOf(RuntimeException.class)
                     .hasMessageContaining("DB delete failed");
             then(tokenRepo).should().deleteAllByGithubId(GITHUB_ID);
+            then(ledgerRepo).shouldHaveNoInteractions();
         }
     }
 }
