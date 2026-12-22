@@ -38,3 +38,7 @@ audit:
     core-pool-size: 2
     max-pool-size: 4
     queue-capacity: 500
+
+# 파일이 없으면 기본 설정으로 넘어가지 않고 기동을 멈춘다
+logging:
+  config: classpath:logback-spring.xml
