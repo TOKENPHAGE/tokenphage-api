@@ -15,3 +15,12 @@ badge:
 auth:
   gist:
     api-token: ${GIST_API_TOKEN}
+
+# 로그 파일. 날짜는 서버(JVM) 시간대 기준이다
+logging:
+  logback:
+    rollingpolicy:
+      file-name-pattern: "${LOG_DIR:/app/logs}/tkpg-api-%d{yyyy-MM-dd}.log"
+      # 0 이상 정수만. 0 = 삭제 안 함, 음수 금지(작성중 파일 삭제 방지)
+      max-history: ${LOG_MAX_HISTORY:30}
+      clean-history-on-start: true
